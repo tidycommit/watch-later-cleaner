@@ -299,8 +299,10 @@ try {
   await sr(() => {
     const s = document.getElementById('wlc-panel-host').shadowRoot;
     const body = s.querySelector('.body.view-clean');
-    const fs = s.querySelector('.mode-row').closest('fieldset');
-    body.scrollTop += fs.getBoundingClientRect().top - body.getBoundingClientRect().top - 8;
+    const fs = s.querySelector('.mode-row')?.closest('fieldset, details.options');
+    if (body && fs && !fs.closest('[hidden]')) {
+      body.scrollTop += fs.getBoundingClientRect().top - body.getBoundingClientRect().top - 8;
+    }
   });
   const fastShot = process.env.FAST_SHOT ? path.resolve(process.env.FAST_SHOT) : shot.replace(/wl_cleaner_panel(\.png)$/, 'wl_cleaner_fast_mode$1');
   await page.screenshot({ path: fastShot });
