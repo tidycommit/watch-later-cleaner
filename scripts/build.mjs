@@ -32,7 +32,10 @@ fs.rmSync(dist, { recursive: true, force: true });
 fs.mkdirSync(dist, { recursive: true });
 fs.cpSync(src, path.join(dist, 'extension'), { recursive: true });
 const entries = fs.readdirSync(src);
-execFileSync('python3', ['-m', 'zipfile', '-c', zipPath, ...entries], { cwd: src, stdio: 'inherit' });
+const archive = process.platform === 'win32'
+  ? ['tar.exe', '-a', '-cf', zipPath, ...entries]
+  : ['python3', '-m', 'zipfile', '-c', zipPath, ...entries];
+execFileSync(archive[0], archive.slice(1), { cwd: src, stdio: 'inherit' });
 console.log(`Built ${path.relative(root, zipPath)} (${fs.statSync(zipPath).size} bytes)`);
 
 const extra = process.argv[2];

@@ -211,6 +211,36 @@
     };
   }
 
+  // Greedy in the chosen priority order. Charge whole seconds so rounding
+  // never admits a video that would take the session over budget.
+  function planSession(videos, { minutes, speed = 1, priority = 'resume', diverse = false, threshold = 90 }) {
+    const items = [];
+    let seconds = 0;
+    if (!(minutes > 0 && speed > 0 && Number.isFinite(minutes * speed))) return { items, seconds };
+    const candidates = [];
+    for (const video of videos) {
+      const progress = video.progress || 0;
+      if (!video.videoId || video.unavailable || !(video.durationSec > 0) || progress >= threshold) continue;
+      const start = Math.floor(video.durationSec * progress / 100);
+      const cost = Math.ceil((video.durationSec - start) / speed);
+      candidates.push({ video, start, cost });
+    }
+    if (priority === 'resume') candidates.sort((a, b) => Number(b.start > 0) - Number(a.start > 0));
+    if (priority === 'short') candidates.sort((a, b) => a.cost - b.cost);
+    const channels = new Set();
+    const ids = new Set();
+    for (const item of candidates) {
+      const { videoId, channel } = item.video;
+      if (ids.has(videoId) || seconds + item.cost > minutes * 60) continue;
+      if (diverse && channel && channels.has(channel)) continue;
+      ids.add(videoId);
+      channels.add(channel);
+      items.push(item);
+      seconds += item.cost;
+    }
+    return { items, seconds };
+  }
+
   function formatDuration(sec) {
     if (sec == null) return '';
     const s = Math.round(sec);
@@ -275,6 +305,7 @@
     computePreviewStats,
     addedOrderStats,
     formatDuration,
+    planSession,
     formatHours,
     csvCell,
     exportRow,
