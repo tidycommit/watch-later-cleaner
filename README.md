@@ -4,22 +4,14 @@ A Chrome extension (Manifest V3) that cleans up your YouTube **Watch Later** pla
 (`https://www.youtube.com/playlist?list=WL`) — remove watched, old, unavailable, filtered, or all videos,
 with a dry-run preview before anything is removed.
 
-![Panel screenshot](docs/panel.png)
-
-![Age filter preview](docs/age-preview.png)
-
-![Analytics tab](docs/analytics.png)
-
-![Added order + match all](docs/added-order.png)
-
-![Fast mode setting](docs/fast-mode.png)
+<img src="docs/setup.png" alt="Quick setup and filters" width="45%"> <img src="docs/review.png" alt="Review matches before removal" width="45%">
 
 ## Review a large playlist
 
 1. In **Clean**, use **Quick setup** for watched or unavailable videos, watched videos published at least a year ago, or videos up to one minute long. This replaces the active criteria, clears Remove all, and preserves your watched threshold and always-keep rules.
 2. Click **Preview**. Search across titles, channels, reasons and IDs. Separate words with spaces to require all of them. Sort matches by length, publish age or watch progress. Unknown values sort last.
-3. **Tick shown** and **Keep shown** affect just the visible matches. **Select only first** replaces the entire selection with up to N visible matches in the current sort order. For example, sort longest first and enter 20 to target the 20 longest results. **Undo selection** restores the previous checkboxes.
-4. Check the count before confirming. Search and sorting preserve checked items outside the view. **Reset view** shows the whole preview again. Export and removal use all checked items in playlist order. **Undo selection** only changes checkboxes before removal.
+3. **Select shown** and **Keep shown** affect just the visible matches. **Select only first** replaces the entire selection with up to N visible matches in the current sort order. For example, sort longest first and enter 20 to target the 20 longest results. **Undo selection** restores the previous checkboxes.
+4. Use **Edit filters** to start a new preview. Check the count before confirming. **Cancel** returns to review with your selection intact. Search and sorting preserve checked items outside the view. **Reset view** shows the whole preview again. Export and removal use all checked items in playlist order. **Undo selection** only changes checkboxes before removal.
 
 ## Plan a watch session
 
@@ -181,7 +173,7 @@ and clicking (Classic) stalls. Fast mode doesn't depend on either:
    Opening the panel moves focus inside it. **Close** or **Escape** returns focus to that button. **Tab** stays inside the panel.
    While a removal is running, **Escape** moves focus to **Stop** instead of closing. Left and Right arrows move between the Clean and Analytics tabs.
 3. Pick criteria (watched ≥ %, older than, unavailable, channel/title keywords, or remove all).
-4. Click **Preview (dry run)**. The extension loads all videos (Fast: from YouTube's list requests; Classic: by scrolling) and lists what
+4. Click **Preview matches**. The extension loads all videos (Fast: from YouTube's list requests; Classic: by scrolling) and lists what
    would be removed. The status line ends with the mode used, e.g. `[Fast]`. Nothing is removed yet.
 5. Untick any video you want to keep, click **Remove N…**, then **Confirm: remove N**.
 6. Watch the progress counter; click **Stop** at any time (it stops after the current item). In Fast mode you can switch to another tab
