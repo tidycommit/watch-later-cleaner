@@ -11,7 +11,7 @@
     .fab { position: fixed; right: 20px; bottom: 20px; z-index: 2147483646; background: #cc1f1f; color: #fff;
       border: 0; border-radius: 22px; padding: 10px 16px; font-size: 13px; font-weight: 600; cursor: pointer;
       box-shadow: 0 4px 14px rgba(0,0,0,.35); }
-    .panel { position: fixed; right: 20px; bottom: 72px; z-index: 2147483647; width: min(380px, calc(100vw - 40px)); max-height: 85vh;
+    .panel { position: fixed; right: 20px; bottom: 72px; z-index: 2147483647; width: min(440px, calc(100vw - 40px)); max-height: min(88vh, calc(100vh - 84px));
       display: flex; flex-direction: column; background: #fff; color: #0f0f0f; border-radius: 12px;
       box-shadow: 0 8px 30px rgba(0,0,0,.35); font-size: 13px; overflow: hidden; }
     .panel[hidden] { display: none; }
@@ -75,7 +75,28 @@
     .item .t { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .item .c { color: #606060; font-size: 11px; }
     .item .r { color: #cc1f1f; font-size: 11px; }
-    .item.kept { opacity: .6; padding-left: 20px; }
+    .item.kept { opacity: .75; padding-left: 20px; }
+    .item[hidden], .review[hidden] { display: none; }
+    .item { padding: 9px 5px; cursor: pointer; border-radius: 6px; }
+    .item:has(input:checked) { background: #fff6f5; }
+    .item:hover { background: #f1f4fa; }
+    .item input, .row input { accent-color: #bf222c; }
+    .review, .presets { background: #f4f6fa; padding: 9px 11px; border-radius: 10px; margin: 8px 0; color: #24354e; }
+    .presets, .review .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .review .tools { margin-top: 7px; }
+    .review button, .presets button, .review select, .review input {
+      background: white; color: #24354e; border: 1px solid #ccd4e0; padding: 6px; font-size: 12px; border-radius: 6px;
+    }
+    .review button, .presets button { font-weight: 600; cursor: pointer; }
+    .review button:hover, .presets button:hover { border-color: #3c5a87; }
+    .review input[type=search] { width: 100%; }
+    .review .batch { background: #24354e; color: white; }
+    .review-count { display: block; font-variant-numeric: tabular-nums; margin-top: 7px; }
+    .session { border: 1px solid #cad8ee; border-radius: 10px; padding: 10px; background: #f5f8ff; }
+    .session summary { color: #24354e; cursor: pointer; font-weight: 700; }
+    .session-list { max-height: 210px; overflow: auto; }
+    .session-list a { display: block; padding: 6px 0; color: #174c94; overflow-wrap: anywhere; }
+    .session-list small { display: block; color: #495b70; }
     .item.kept .r { color: #606060; }
     .age-unknown { color: #b26a00; }
     .am[hidden] { display: none; }
@@ -110,6 +131,11 @@
         <button type="button" role="tab" id="wlc-tab-analytics" data-tab="analytics" aria-selected="false" aria-controls="wlc-panel-analytics" tabindex="-1">Analytics</button>
       </div>
       <div class="body view view-clean" id="wlc-panel-clean" role="tabpanel" aria-labelledby="wlc-tab-clean" data-view="clean">
+        <div class="presets"><strong>Quick setup</strong>
+          <button data-preset="tidy" title="Watched at your threshold or unavailable">Watched + unavailable</button>
+          <button data-preset="stale" title="Watched at your threshold and published at least one year ago">Watched &amp; 1y old</button>
+          <button data-preset="short">≤ 1 min</button>
+        </div>
         <fieldset><legend>Remove videos that match <select data-k="matchMode" title="any = a video matching one ticked criterion is removed; all = it must match every ticked criterion"><option value="any">any</option><option value="all">all</option></select> of</legend>
           <div class="row"><label><input type="checkbox" data-k="watched"> Watched ≥</label>
             <input type="number" min="1" max="100" data-k="watchedThreshold"> %</div>
@@ -164,9 +190,31 @@
         <p class="storage-note" hidden></p>
         <div class="status" aria-live="polite">Choose criteria, then click Preview.</div>
         <div class="bar"><div></div></div>
-        <details class="pv" hidden open><summary>Preview analytics</summary><div class="pv-out"></div>
+        <details class="pv" hidden><summary>Preview analytics</summary><div class="pv-out"></div>
           <div class="actions pv-actions"><button class="btn-pv-tick">Tick all</button><button class="btn-pv-csv">Export CSV</button><button class="btn-pv-json">Export JSON</button></div>
         </details>
+        <section class="review" hidden aria-label="Review matches">
+          <input type="search" aria-label="Search matches" placeholder="Search title, channel, reason or video ID">
+          <div class="tools">
+            <select class="scope" aria-label="Show matches">
+              <option value="all">All matches</option><option value="yes">Selected</option><option value="no">Unticked</option>
+            </select>
+            <select class="sort" aria-label="Sort matches">
+              <option value="">Playlist order</option><option value="durationSec">Longest first</option>
+              <option value="ageDays">Oldest published</option><option value="progress">Most watched</option>
+            </select>
+            <button class="reset-view">Reset view</button>
+          </div>
+          <div class="tools">
+            <button class="select-shown">Tick shown</button><button class="keep-shown">Keep shown</button>
+            <button class="revert">Undo selection</button>
+          </div>
+          <div class="tools">
+            <button class="batch">Select only first</button>
+            <input type="number" min="1" step="1" value="25" aria-label="Batch size" required> shown
+          </div>
+          <strong class="review-count" role="status"></strong>
+        </section>
         <div class="list"></div>
         <div class="hint">Nothing is removed until you click Preview and then confirm. Runs in your browser and only talks to youtube.com.</div>
       </div>
@@ -177,6 +225,22 @@
           <button class="btn-json" disabled>Export JSON</button>
         </div>
         <div class="a-status status" aria-live="polite">Click "Analyze playlist" — it loads the whole list (if auto-scroll is on) and computes stats locally.</div>
+        <details class="session" hidden open>
+          <summary>Plan a watch session</summary>
+          <div class="row">
+            <label><input class="minutes" type="number" min="1" max="1440" value="30" required> min</label>
+            <select class="speed" aria-label="Playback speed">
+              <option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+            </select>
+            <select class="priority" aria-label="Watch priority">
+              <option value="resume">In progress first</option><option value="short">Shortest left</option><option value="order">Playlist order</option>
+            </select>
+          </div>
+          <div class="row"><label><input type="checkbox" class="diverse"> One per channel</label></div>
+          <strong class="session-total" role="status"></strong>
+          <div class="session-list"></div>
+          <div class="hint">Links start near your saved progress. Set playback speed in YouTube. Estimates exclude ads.</div>
+        </details>
         <div class="a-out"></div>
         <div class="hint">Computed in your browser; nothing is sent anywhere except youtube.com (Fast mode loads the list from YouTube itself). Click a channel to prefill the Clean tab's channel filter.</div>
       </div>
@@ -304,6 +368,10 @@
       barEl.style.width = `${Math.round(Math.max(0, Math.min(1, frac)) * 100)}%`;
     }
     function invalidatePlan() {
+      $('.review').hidden = true;
+      listEl.replaceChildren();
+      rows = [];
+      previous = null;
       if (pvElRef()) pvElRef().hidden = true;
       state.plan = null;
       state.armed = false;
@@ -323,6 +391,7 @@
     function setBusy(b) {
       state.busy = b;
       btnPreview.disabled = b;
+      shadow.querySelectorAll('[data-preset]').forEach((button) => (button.disabled = b));
       btnStop.disabled = !b;
       shadow.querySelectorAll('[data-k]').forEach((i) => (i.disabled = b));
       if (b) btnRemove.disabled = true;
@@ -360,19 +429,108 @@
       return `${escapeHtml(v.channel || '—')} · ${age}${progress}${added}`;
     }
 
+    const review = $('.review');
+    const search = $('.review input[type=search]');
+    const scope = $('.scope');
+    const sortBy = $('.sort');
+    const batchSize = $('.review input[type=number]');
+    let rows = [];
+    let previous = null;
+
+    function resetView() {
+      search.value = sortBy.value = '';
+      scope.value = 'all';
+      orderRows();
+    }
+    function orderRows() {
+      const key = sortBy.value;
+      rows.sort((a, b) => (key && ((b.video[key] ?? -1) - (a.video[key] ?? -1))) || a.index - b.index);
+      const fragment = doc.createDocumentFragment();
+      for (const row of rows) fragment.append(row.el);
+      listEl.prepend(fragment);
+      updateView();
+    }
+    function updateView() {
+      if (!state.plan) return;
+      const terms = search.value.toLowerCase().trim().split(/\s+/);
+      let shown = 0, selected = 0, hidden = 0, seconds = 0;
+      for (const row of rows) {
+        const checked = row.box.checked;
+        const visible = (scope.value === 'all' || checked === (scope.value === 'yes')) &&
+          terms.every((term) => row.text.includes(term));
+        if (row.el.hidden === visible) row.el.hidden = !visible;
+        if (visible) shown++;
+        if (checked) {
+          selected++;
+          seconds += row.video.durationSec || 0;
+          if (!visible) hidden++;
+        }
+      }
+      listEl.querySelectorAll('.kept').forEach((el) => {
+        el.hidden = scope.value !== 'all' || !!search.value.trim();
+      });
+      $('.review-count').textContent = `${shown} of ${rows.length} matches shown · ${selected} selected · ${WLC.formatDuration(seconds)} known duration` +
+        (hidden ? ` · ${hidden} selected outside view` : '');
+      $('.revert').disabled = !previous;
+      $('.batch').disabled = $('.select-shown').disabled = $('.keep-shown').disabled = !shown;
+      state.armed = false;
+      updateRemoveButton();
+    }
+    function changeSelection(choose) {
+      if (!state.plan || state.busy) return;
+      const before = rows.map(({ box }) => box.checked);
+      let changed = 0;
+      rows.forEach((row, i) => {
+        const next = choose(row, i);
+        if (next !== before[i]) {
+          row.box.checked = next;
+          changed++;
+        }
+      });
+      if (changed) previous = new Set(rows.filter((_, i) => before[i]).map((row) => row.index));
+      updateView();
+      renderPreviewStats();
+      return changed;
+    }
+    search.addEventListener('input', updateView);
+    scope.addEventListener('change', updateView);
+    sortBy.addEventListener('change', orderRows);
+    $('.reset-view').addEventListener('click', resetView);
+    $('.select-shown').addEventListener('click', () => changeSelection((row) => !row.el.hidden || row.box.checked));
+    $('.keep-shown').addEventListener('click', () => changeSelection((row) => row.el.hidden && row.box.checked));
+    $('.revert').addEventListener('click', () => {
+      if (previous) {
+        changeSelection((row) => previous.has(row.index));
+        previous = null;
+        $('.revert').disabled = true;
+      }
+    });
+    $('.batch').addEventListener('click', () => {
+      if (!batchSize.reportValidity()) return;
+      let left = batchSize.valueAsNumber;
+      changeSelection((row) => !row.el.hidden && left-- > 0);
+    });
+
     function renderList(plan, kept) {
       const row = (v, reason, extra, cls) => `<label class="item${cls}">${extra}
             <span class="meta"><div class="t" title="${escapeHtml(v.title)}">${escapeHtml(v.title || '(untitled)')}</div>
-            <div class="c">${metaLine(v)}</div>
+            <div class="c">${v.durationSec == null ? '' : WLC.formatDuration(v.durationSec) + ' · '}${metaLine(v)}</div>
             <div class="r">${escapeHtml(reason)}</div></span></label>`;
       listEl.innerHTML =
         plan.map((m, i) => row(m.video, m.reasons.join(', '), `<input type="checkbox" checked data-i="${i}">`, '')).join('') +
         (kept || []).map((v) => row(v, WLC.keepReason(v, state.settings), '', ' kept')).join('');
+      rows = Array.from(listEl.querySelectorAll('input[data-i]'), (box, index) => {
+        const { video, reasons } = plan[index];
+        const text = [video.title, video.channel, video.videoId, ...reasons].join(' ').toLowerCase();
+        return { box, index, video, el: box.closest('.item'), text };
+      });
+      review.hidden = !rows.length;
+      resetView();
     }
     function selectedPlan() {
       if (!state.plan) return [];
-      const boxes = Array.from(listEl.querySelectorAll('input[data-i]'));
-      return state.plan.filter((_, i) => !boxes[i] || boxes[i].checked);
+      const selected = new Set(rows.filter((r) => r.box.checked).map((r) => r.index));
+      return state.plan.filter((_, i) => selected.has(i));
     }
     function updateRemoveButton() {
       const n = selectedPlan().length;
@@ -460,26 +618,13 @@
     /** Untick every preview row from a channel (keep them in Watch later). Returns the number unticked. */
     function excludeChannel(name) {
       if (!state.plan) return 0;
-      let k = 0;
-      listEl.querySelectorAll('input[data-i]').forEach((box) => {
-        const m = state.plan[Number(box.dataset.i)];
-        if (box.checked && m && (m.video.channel || '(unknown channel)') === name) {
-          box.checked = false;
-          k++;
-        }
-      });
-      state.armed = false;
-      updateRemoveButton();
-      renderPreviewStats();
+      const k = changeSelection(({ box, video }) => box.checked && (video.channel || '(unknown channel)') !== name);
       setStatus(`Keeping ${k} video(s) from “${name}” — unticked in the list. ${selectedPlan().length} selected for removal.`);
       return k;
     }
 
     function tickAll() {
-      listEl.querySelectorAll('input[data-i]').forEach((box) => (box.checked = true));
-      state.armed = false;
-      updateRemoveButton();
-      renderPreviewStats();
+      changeSelection(() => true);
     }
 
     function exportPreview(kind) {
@@ -637,7 +782,8 @@
         state.armed = true; // require a second, explicit confirm click
         updateRemoveButton();
         const undoNote = state.settings.removalMode === 'fast' ? ' Fast mode can undo that run from this panel until the next Preview or Remove.' : ' This cannot be undone from here.';
-        setStatus(`Click "Confirm: remove ${selectedPlan().length}" to start.${undoNote}`);
+        const hidden = rows.filter((r) => r.el.hidden && r.box.checked).length;
+        setStatus(`Click "Confirm: remove ${selectedPlan().length}" to start.${hidden ? ' Includes ' + hidden + ' outside this view.' : ''}${undoNote}`);
         return;
       }
       clearUndo();
@@ -817,8 +963,33 @@
         </div>`;
     }
 
+    function renderSession() {
+      const minutes = $('.minutes');
+      const total = $('.session-total');
+      const list = $('.session-list');
+      list.replaceChildren();
+      if (!minutes.validity.valid) {
+        total.textContent = 'Enter 1 to 1,440 whole minutes.';
+        return;
+      }
+      const { items, seconds } = WLC.planSession(state.analytics.videos, {
+        minutes: minutes.valueAsNumber, speed: Number($('.speed').value),
+        priority: $('.priority').value, diverse: $('.diverse').checked,
+        threshold: state.analytics.threshold,
+      });
+      total.textContent = items.length
+        ? `${items.length} videos · ~${WLC.formatDuration(seconds)} · ${WLC.formatDuration(minutes.valueAsNumber * 60 - seconds)} spare`
+        : 'No unfinished videos with a known duration fit. Try more time.';
+      list.innerHTML = items.map(({ video, start, cost }) =>
+        `<a href="https://www.youtube.com/watch?v=${encodeURIComponent(video.videoId)}&amp;t=${start}s" target="_blank" rel="noopener noreferrer">${escapeHtml(video.title || '(untitled)')}
+          <small>${escapeHtml(video.channel || 'Unknown channel')} · ${WLC.formatDuration(cost)}${start ? ' · resume at ' + WLC.formatDuration(start) : ''}</small></a>`
+      ).join('');
+    }
+    $('.session').addEventListener('input', renderSession);
+
     async function analyze() {
       if (state.busy) return null;
+      state.stop = false;
       state.settings = readForm();
       setBusy(true);
       btnAnalyze.disabled = true;
@@ -837,7 +1008,9 @@
         const sort = refreshSort();
         WLC.annotateAddedOrder(videos, sort.available ? sort.direction : null);
         const stats = WLC.computeStats(videos, { watchedThreshold: state.settings.watchedThreshold });
-        state.analytics = { videos, stats };
+        state.analytics = { videos, stats, threshold: state.settings.watchedThreshold };
+        $('.session').hidden = !videos.length;
+        renderSession();
         renderAnalytics(stats);
         const noDur = stats.available - stats.withDuration;
         aStatus.textContent =
@@ -915,6 +1088,21 @@
     $('.btn-pv-tick').addEventListener('click', () => tickAll());
     $('.btn-pv-csv').addEventListener('click', () => exportPreview('csv'));
     $('.btn-pv-json').addEventListener('click', () => exportPreview('json'));
+    $('.presets').addEventListener('click', (event) => {
+      const preset = event.target.dataset.preset;
+      if (!preset || state.busy) return;
+      const settings = readForm();
+      Object.assign(settings, {
+        removeAll: false, duplicates: false, addedOrder: false, durationFilter: false,
+        titleFilter: false, channelFilter: false, shorts: preset === 'short',
+        watched: preset !== 'short', unavailable: preset === 'tidy',
+        olderThan: preset === 'stale', matchMode: preset === 'stale' ? 'all' : 'any',
+      });
+      if (settings.olderThan) Object.assign(settings, { olderThanValue: 1, olderThanUnit: 'years' });
+      writeForm(settings);
+      $('[data-k="watched"]').dispatchEvent(new Event('change', { bubbles: true }));
+      setStatus('Filters updated. Your always-keep rules still apply. Preview to review matches.');
+    });
     btnPreview.addEventListener('click', () => preview());
     btnRemove.addEventListener('click', () => remove());
     btnResume.addEventListener('click', () => resume());
@@ -939,8 +1127,8 @@
         else applyAddedState();
         if (t.dataset.k === 'removalMode') applyModeNote();
       } else if (t.matches('input[data-i]')) {
-        state.armed = false;
-        updateRemoveButton();
+        previous = new Set(rows.filter(({ box }) => box === t ? !box.checked : box.checked).map((r) => r.index));
+        updateView();
         schedulePreviewStats();
       }
     });

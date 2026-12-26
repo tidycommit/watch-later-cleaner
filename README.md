@@ -14,6 +14,19 @@ with a dry-run preview before anything is removed.
 
 ![Fast mode setting](docs/fast-mode.png)
 
+## Review a large playlist
+
+1. In **Clean**, use **Quick setup** for watched or unavailable videos, watched videos published at least a year ago, or videos up to one minute long. This replaces the active criteria, clears Remove all, and preserves your watched threshold and always-keep rules.
+2. Click **Preview**. Search across titles, channels, reasons and IDs. Separate words with spaces to require all of them. Sort matches by length, publish age or watch progress. Unknown values sort last.
+3. **Tick shown** and **Keep shown** affect just the visible matches. **Select only first** replaces the entire selection with up to N visible matches in the current sort order. For example, sort longest first and enter 20 to target the 20 longest results. **Undo selection** restores the previous checkboxes.
+4. Check the count before confirming. Search and sorting preserve checked items outside the view. **Reset view** shows the whole preview again. Export and removal use all checked items in playlist order. **Undo selection** only changes checkboxes before removal.
+
+## Plan a watch session
+
+Open **Analytics → Analyze playlist** and choose a time budget, speed and priority. The planner tries videos in order, skipping those that no longer fit. It can prioritize partially watched videos or the shortest remaining times. **One per channel** adds variety when channel names are known.
+
+The planner skips unavailable entries, duplicate IDs already in the session, videos without a duration or ID, and videos at or above the watched threshold. Links open YouTube near the estimated resume point. Set speed in the player yourself. Timing depends on YouTube's reported progress and excludes ads. Planning leaves cleanup selections untouched.
+
 ## Features
 
 - **Remove watched videos** — red progress bar ≥ a configurable threshold (default **90%**).
