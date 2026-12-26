@@ -35,6 +35,17 @@
       else el.value = loaded[el.name];
     }
   }
+  function syncSections(s) {
+    const count = form.querySelectorAll('#more input:checked').length;
+    form.querySelector('#more summary span').textContent = s.removeAll ? 'Remove ALL' : count ? count + ' active' : 'Channel, title, duration…';
+    form.querySelector('#keep summary span').textContent = s.keepChannels || s.keepTitles ? 'Active' : 'No exceptions';
+    form.querySelector('#options summary span').textContent = s.removalMode === 'fast' ? 'Fast' : 'Classic';
+    for (const name of ['addedN', 'addedFrom', 'addedTo']) {
+      const field = form.elements.namedItem(name);
+      if (field) field.hidden = name === 'addedN' ? s.addedMode !== 'oldestN' :
+        name === 'addedFrom' ? s.addedMode === 'oldestN' : s.addedMode !== 'range';
+    }
+  }
   function readForm() {
     const patch = {};
     for (const el of form.elements) {
@@ -56,11 +67,20 @@
 
   async function init() {
     writeForm(await WLC.loadSettings());
+    syncSections(loaded);
+    if (loaded.removeAll) form.querySelector('#more').open = true;
+    for (const field of form.elements) {
+      if (field.type !== 'checkbox' && !field.hasAttribute('aria-label')) {
+        field.setAttribute('aria-label', field.name.replace(/[A-Z]/g, (c) => ' ' + c.toLowerCase()));
+      }
+    }
     ready = true;
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     activeTab = tab || null;
     if (activeTab && isWatchLater(activeTab.url)) {
       statusEl.textContent = 'Watch Later page detected.';
+      document.getElementById('open-wl').hidden = true;
+      statusEl.classList.add('connected');
       btnShow.disabled = false;
       btnPreview.disabled = false;
       btnAnalytics.disabled = false;
@@ -76,6 +96,7 @@
 
   form.addEventListener('change', async () => {
     if (!ready) return;
+    syncSections(readForm());
     const saved = await WLC.saveSettings(readForm());
     showSaved(saved && saved.storageNote);
     send('wlc:reload-settings');

@@ -6,28 +6,87 @@
   const HOST_ID = 'wlc-panel-host';
 
   const CSS = `
-    :host { all: initial; }
-    * { box-sizing: border-box; font-family: Roboto, Arial, sans-serif; }
-    .fab { position: fixed; right: 20px; bottom: 20px; z-index: 2147483646; background: #cc1f1f; color: #fff;
-      border: 0; border-radius: 22px; padding: 10px 16px; font-size: 13px; font-weight: 600; cursor: pointer;
-      box-shadow: 0 4px 14px rgba(0,0,0,.35); }
-    .panel { position: fixed; right: 20px; bottom: 72px; z-index: 2147483647; width: min(440px, calc(100vw - 40px)); max-height: min(88vh, calc(100vh - 84px));
-      display: flex; flex-direction: column; background: #fff; color: #0f0f0f; border-radius: 12px;
-      box-shadow: 0 8px 30px rgba(0,0,0,.35); font-size: 13px; overflow: hidden; }
-    .panel[hidden] { display: none; }
-    header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px;
-      background: #cc1f1f; color: #fff; font-weight: 700; font-size: 14px; }
-    header button { background: transparent; color: #fff; border: 0; font-size: 18px; cursor: pointer; line-height: 1; }
-    .panel.expanded { width: min(860px, calc(100vw - 40px)); }
-    header .title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    header .hbtns { display: flex; gap: 6px; align-items: center; }
-    .tabs { display: flex; border-bottom: 1px solid #e5e5e5; background: #fafafa; }
-    .tabs button { flex: 1; border: 0; background: transparent; padding: 8px; font-weight: 600; font-size: 12px; cursor: pointer;
-      color: #606060; border-bottom: 2px solid transparent; }
-    .tabs button[aria-selected=true] { color: #cc1f1f; border-bottom-color: #cc1f1f; }
-    .view[hidden] { display: none; }
-    .btn-analyze { background: #0f0f0f; color: #fff; }
-    .btn-csv, .btn-json { background: #fff; color: #0f0f0f; border: 1px solid #ccc !important; }
+    :host { all: initial; color-scheme: light; --ink:#202434; --sub:#626878; --line:#e4e6ec; --red:#cf2038; }
+    * { box-sizing:border-box; font-family:"Segoe UI", Roboto, sans-serif; }
+    [hidden] { display:none !important; }
+    button, summary, select { cursor:pointer; }
+    svg { width:18px; height:18px; flex:none; }
+    .fab, .panel { position:fixed; right:16px; z-index:2147483646; box-shadow:0 16px 56px #14192c38,0 3px 10px #14192c18; }
+    .fab, header, .title, .tabs, .tabs button, .hbtns, header button, .presets, h3, h3 label, .setup summary, .actions button {
+      display:flex; align-items:center; gap:8px;
+    }
+    .fab { bottom:14px; border:0; border-radius:24px; padding:11px 17px; background:var(--red); color:white; font-size:14px; font-weight:650; }
+    .panel { bottom:66px; width:min(458px,100vw - 32px); max-height:calc(100dvh - 82px); display:flex; flex-direction:column;
+      background:white; color:var(--ink); border-radius:20px; font-size:14px; line-height:1.4; overflow:hidden; }
+    .panel.expanded { width:min(850px,100vw - 32px); }
+    header { padding:16px 18px 12px; justify-content:space-between; font-size:18px; font-weight:700; letter-spacing:-.5px; }
+    .title i,.presets i { display:grid; place-items:center; border-radius:10px; width:32px; height:32px; background:var(--red); color:white; }
+    .title svg { width:22px; height:22px; }
+    header button, .tabs button { background:transparent; border:none; color:var(--sub); justify-content:center; padding:7px; border-radius:8px; }
+    header button:hover, .tabs button:hover, .setup summary:hover, .setup .row:hover { background:#f5f6f9; }
+    .tabs { padding:0 18px; border-bottom:1px solid var(--line); }
+    .tabs button { flex:1; font-size:14px; font-weight:650; padding:10px; border-bottom:3px solid transparent; border-radius:8px 8px 0 0; }
+    .tabs button[aria-selected=true] { color:var(--red); border-color:currentColor; }
+    .view-clean { display:flex; flex-direction:column; min-height:0; }
+    .scroll,.view-analytics { overflow:auto; overscroll-behavior:contain; padding:0 18px 14px; scrollbar-width:thin; }
+    h3 { justify-content:space-between; margin:15px 0 9px; font-size:16px; letter-spacing:-.25px; }
+    h3 label, .setup summary span { color:var(--sub); font-size:12px; font-weight:500; letter-spacing:0; }
+    .presets { align-items:stretch; }
+    .presets button { flex:1; display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:11px; border:1px solid var(--line); border-radius:13px; background:white; color:var(--ink); font-weight:650; text-align:left; }
+    .presets button[aria-pressed=true] { background:#fff4f5; border-color:#e84355; box-shadow:inset 0 0 0 .5px #e84355; }
+    .presets button:hover { border-color:var(--red); }
+    .presets small { font-size:12px; font-weight:400; color:var(--sub); line-height:1.3; }
+    .presets i { background:#ffe1e5; color:var(--red); margin-bottom:3px; }
+    [data-preset=stale] i { background:#ebe6ff; color:#6241be; }
+    [data-preset=short] i { background:#d7f5ef; color:#007564; }
+    .filters { border:1px solid var(--line); min-width:0; border-radius:12px; margin:0; padding:0 12px; }
+    .setup .row { min-height:38px; margin:0; padding:5px 0; }
+    .results h3:focus { outline:none; }
+    .setup .row + .row { border-top:1px solid var(--line); }
+    .setup .row label { flex:auto; gap:9px; }
+    .setup details { border-bottom:1px solid var(--line); padding:3px 0; }
+    .setup summary { padding:9px 2px; font-weight:600; }
+    .setup summary::-webkit-details-marker { display:none; }
+    .setup summary:after { content:""; width:6px; height:6px; border:solid var(--sub); border-width:0 1.6px 1.6px 0; transform:rotate(45deg); margin:0 5px 3px; }
+    .setup details[open] summary:after { transform:rotate(225deg); }
+    .setup summary span { margin-left:auto; }
+    .setup p,.mode-note { font-size:12px; color:var(--sub); }
+    .keep svg { color:#007564; }
+    .all .more summary span,.danger { color:var(--red); font-weight:650; }
+    input[type=checkbox] { width:17px; height:17px; margin:0; accent-color:var(--red); }
+    .panel input:not([type=checkbox]), .panel select { border:1px solid #d6d9e1; background:white; color:var(--ink); padding:5px 7px; border-radius:7px; font-size:13px; max-width:100%; }
+    footer { flex:none; display:flex; flex-direction:column; padding:10px 18px 14px; border-top:1px solid var(--line); max-height:50dvh; overflow:auto; }
+    footer .status, .storage-note { order:-2; font-size:12px; color:var(--sub); margin:0 0 8px; overflow-wrap:anywhere; }
+    footer.armed { background:#fff2f3; }
+    footer.armed .status { color:#971429; font-weight:600; }
+    footer .bar { order:-1; margin-bottom:6px; }
+    footer .bar:has(div[style="width: 0%;"]), footer .bar:has(div:not([style])), .secondary:not(:has(button:not([hidden]))) { display:none; }
+    .panel .actions button { justify-content:center; border-radius:10px; padding:10px 6px; font-size:14px; }
+    .panel footer .actions { margin:0; }
+    .panel footer .secondary { margin-top:6px; }
+    .panel .btn-preview,.btn-analyze { background:var(--ink); color:white; }
+    .edit,.cancel { color:var(--ink); background:#eef0f5; }
+    .btn-csv,.btn-json { background:white; border:1px solid var(--line) !important; }
+    .actions button:enabled:hover,.fab:hover { filter:brightness(1.18); box-shadow:0 2px 6px #14192c22; }
+    .panel .list { max-height:none; }
+    .panel .item { gap:10px; padding:10px; }
+    .panel .item .t { font-weight:600; white-space:normal; overflow-wrap:anywhere; }
+    .panel .item .c,.panel .item .r,.panel .hint { font-size:12px; }
+    .panel .card { padding:12px; background:#f5f6fa; }
+    .panel .card .v { font-size:19px; }
+    .panel .brow { padding:3px 0; }
+    .panel .brow .bt > i { background:var(--red); }
+    @media(max-width:420px) {
+      header { font-size:15px; padding:10px; }
+      .scroll,footer { padding-inline:10px; }
+      .presets button { padding:6px; }
+      .setup summary span { max-width:44%; }
+    }
+    @media(max-height:540px) {
+      .panel { bottom:6px; max-height:calc(100dvh - 12px); z-index:2147483647; }
+      header { padding-block:4px; }
+      footer .status { max-height:50px; overflow:auto; flex:none; }
+    }
     .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 6px; margin: 8px 0; }
     .card { background: #f6f6f6; border-radius: 8px; padding: 6px 8px; }
     .card .v { font-size: 16px; font-weight: 700; }
@@ -45,15 +104,10 @@
     .mini a { color: #0f0f0f; text-decoration: none; }
     .mini a:hover { text-decoration: underline; }
     .mini span { color: #606060; }
-    .body { padding: 10px 14px; overflow-y: auto; }
-    fieldset { border: 1px solid #e5e5e5; border-radius: 8px; margin: 0 0 8px; padding: 6px 10px; }
-    legend { font-weight: 600; padding: 0 4px; color: #606060; font-size: 12px; }
     .row { display: flex; align-items: center; gap: 6px; margin: 5px 0; flex-wrap: wrap; }
     .row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
     input[type=number] { width: 64px; padding: 3px 4px; border: 1px solid #ccc; border-radius: 4px; }
     input[type=text] { flex: 1; min-width: 120px; padding: 4px 6px; border: 1px solid #ccc; border-radius: 4px; }
-    select { padding: 3px; border: 1px solid #ccc; border-radius: 4px; }
-    .danger { color: #b00020; font-weight: 600; }
     .actions { display: flex; gap: 6px; margin: 8px 0 4px; }
     .actions button { flex: 1; padding: 8px 6px; border-radius: 18px; border: 0; font-weight: 600; cursor: pointer; font-size: 12px; }
     .btn-preview { background: #0f0f0f; color: #fff; }
@@ -81,14 +135,14 @@
     .item:has(input:checked) { background: #fff6f5; }
     .item:hover { background: #f1f4fa; }
     .item input, .row input { accent-color: #bf222c; }
-    .review, .presets { background: #f4f6fa; padding: 9px 11px; border-radius: 10px; margin: 8px 0; color: #24354e; }
-    .presets, .review .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .review { background: #f4f6fa; padding: 9px 11px; border-radius: 10px; margin: 8px 0; color: #24354e; }
+    .review .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .review .tools { margin-top: 7px; }
-    .review button, .presets button, .review select, .review input {
+    .review button, .review select, .review input {
       background: white; color: #24354e; border: 1px solid #ccd4e0; padding: 6px; font-size: 12px; border-radius: 6px;
     }
-    .review button, .presets button { font-weight: 600; cursor: pointer; }
-    .review button:hover, .presets button:hover { border-color: #3c5a87; }
+    .review button { font-weight: 600; cursor: pointer; }
+    .review button:hover { border-color: #3c5a87; }
     .review input[type=search] { width: 100%; }
     .review .batch { background: #24354e; color: white; }
     .review-count { display: block; font-variant-numeric: tabular-nums; margin-top: 7px; }
@@ -121,38 +175,60 @@
     .mode-note { margin-top: -2px; }
   `;
 
+  const icons = {
+    play: 'M3 8h13v12H3z M7 4h13v12 M8 12l3 2-3 2z',
+    clean: 'M4 6h16M4 12h16M4 18h16M9 4v4m6 2v4m-6 2v4',
+    chart: 'M5 20V10m7 10V4m7 16v-7',
+    tidy: 'M3 12l5 5L21 4M13 18h8m-4-4v8',
+    stale: 'M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4 0v5l3 2',
+    short: 'M13 2L4 14h7l-1 8 10-13h-8z',
+    shield: 'M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 12l3 3 5-6',
+    eye: 'M2 12Q12-3 22 12 12 27 2 12zM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+    expand: 'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6',
+    close: 'M6 6l12 12M18 6L6 18',
+  };
+  function icon(name) {
+    return `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[name]}"/></svg>`;
+  }
+
   const HTML = `
-    <button class="fab" part="fab" title="Watch Later Cleaner">🧹 WL Cleaner</button>
+    <button class="fab" part="fab" title="Watch Later Cleaner">${icon('play')} WL Cleaner</button>
     <div class="panel" hidden role="dialog" aria-modal="true" aria-labelledby="wlc-dialog-title">
-      <header><span class="title" id="wlc-dialog-title">🧹 Watch Later Cleaner</span>
-        <span class="hbtns"><button type="button" class="expand" title="Wider panel" aria-label="Wider panel">⤢</button><button type="button" class="close" title="Close" aria-label="Close">×</button></span></header>
+      <header><span class="title" id="wlc-dialog-title"><i>${icon('play')}</i>Watch Later Cleaner</span>
+        <span class="hbtns"><button type="button" class="expand" title="Wider panel" aria-label="Wider panel">${icon('expand')}</button><button type="button" class="close" title="Close" aria-label="Close">${icon('close')}</button></span></header>
       <div class="tabs" role="tablist" aria-label="Cleaner sections">
-        <button type="button" role="tab" id="wlc-tab-clean" data-tab="clean" aria-selected="true" aria-controls="wlc-panel-clean">Clean</button>
-        <button type="button" role="tab" id="wlc-tab-analytics" data-tab="analytics" aria-selected="false" aria-controls="wlc-panel-analytics" tabindex="-1">Analytics</button>
+        <button type="button" role="tab" id="wlc-tab-clean" data-tab="clean" aria-selected="true" aria-controls="wlc-panel-clean">${icon('clean')} Clean</button>
+        <button type="button" role="tab" id="wlc-tab-analytics" data-tab="analytics" aria-selected="false" aria-controls="wlc-panel-analytics" tabindex="-1">${icon('chart')} Analytics</button>
       </div>
       <div class="body view view-clean" id="wlc-panel-clean" role="tabpanel" aria-labelledby="wlc-tab-clean" data-view="clean">
-        <div class="presets"><strong>Quick setup</strong>
-          <button data-preset="tidy" title="Watched at your threshold or unavailable">Watched + unavailable</button>
-          <button data-preset="stale" title="Watched at your threshold and published at least one year ago">Watched &amp; 1y old</button>
-          <button data-preset="short">≤ 1 min</button>
-        </div>
-        <fieldset><legend>Remove videos that match <select data-k="matchMode" title="any = a video matching one ticked criterion is removed; all = it must match every ticked criterion"><option value="any">any</option><option value="all">all</option></select> of</legend>
-          <div class="row"><label><input type="checkbox" data-k="watched"> Watched ≥</label>
+        <div class="scroll">
+        <div class="setup">
+          <h3>Quick setup</h3>
+          <div class="presets">
+            <button data-preset="tidy"><i>${icon('tidy')}</i>Quick tidy<small>Watched or unavailable</small></button>
+            <button data-preset="stale"><i>${icon('stale')}</i>Old &amp; watched<small>Watched and 1+ year old</small></button>
+            <button data-preset="short"><i>${icon('short')}</i>Short clips<small>60 seconds or less</small></button>
+          </div>
+          <h3>Filters <label>Match <select data-k="matchMode" title="any = a video matching one ticked criterion is removed; all = it must match every ticked criterion"><option value="any">any</option><option value="all">all</option></select></label></h3>
+        <fieldset class="filters" aria-label="Filters">
+          <div class="row"><label><input type="checkbox" data-k="watched"> Watched at least</label>
             <input type="number" min="1" max="100" data-k="watchedThreshold"> %</div>
           <div class="row"><label title="Uses the publish date YouTube shows (e.g. &quot;1 year ago&quot;). Inclusive: 1 year matches &quot;1 year ago&quot;. Videos whose age can't be read are never matched."><input type="checkbox" data-k="olderThan"> Published at least</label>
             <input type="number" min="1" step="1" data-k="olderThanValue">
             <select data-k="olderThanUnit"><option value="days">days</option><option value="weeks">weeks</option><option value="months">months</option><option value="years">years</option></select> ago</div>
-          <div class="row"><label><input type="checkbox" data-k="unavailable"> Unavailable / deleted / private</label></div>
+          <div class="row"><label><input type="checkbox" data-k="unavailable"> Unavailable, deleted or private</label></div>
+          <div class="row"><label title="60 seconds or shorter. Live and upcoming videos have no duration and are never matched."><input type="checkbox" data-k="shorts"> Shorts (≤ 60s)</label></div>
+          <div class="row"><label title="Later copies of the same video. The first one in the loaded list is kept."><input type="checkbox" data-k="duplicates"> Duplicates (keep first)</label></div>
+        </fieldset>
+        <details class="more"><summary>More filters <span></span></summary>
           <div class="row"><label><input type="checkbox" data-k="channelFilter"> Channel contains</label>
             <input type="text" data-k="channelKeywords" placeholder="comma-separated"></div>
           <div class="row"><label><input type="checkbox" data-k="titleFilter"> Title contains</label>
             <input type="text" data-k="titleKeywords" placeholder="comma-separated"></div>
-          <div class="row"><label title="60 seconds or shorter. Live and upcoming videos have no duration and are never matched."><input type="checkbox" data-k="shorts"> Shorts (≤ 60s)</label></div>
           <div class="row"><label title="Inclusive. Videos with no duration are never matched."><input type="checkbox" data-k="durationFilter"> Duration</label>
             <select data-k="durationCmp"><option value="shorter">shorter than</option><option value="longer">longer than</option></select>
             <input type="number" min="1" step="1" data-k="durationValue">
             <select data-k="durationUnit"><option value="minutes">minutes</option><option value="seconds">seconds</option></select></div>
-          <div class="row"><label title="Later copies of the same video. The first one in the loaded list is kept."><input type="checkbox" data-k="duplicates"> Duplicates (keep first)</label></div>
           <div class="row added-row"><label title="Uses the playlist's Date added sort (YouTube doesn't show the added date itself)."><input type="checkbox" data-k="addedOrder"> Added order</label>
             <select data-k="addedMode"><option value="oldestN">Oldest N added</option><option value="below">Below position #</option><option value="range">Positions #…#</option></select>
             <span class="am am-n"><input type="number" min="1" step="1" data-k="addedN" title="N"></span>
@@ -161,14 +237,15 @@
           <div class="row sort-row hint"><span class="sort-note"></span>
             <select data-k="addedSortOverride" title="Only if the sort can't be detected (e.g. other UI languages)"><option value="auto">detect sort</option><option value="newest">list is newest-added first</option><option value="oldest">list is oldest-added first</option></select></div>
           <div class="row danger"><label><input type="checkbox" data-k="removeAll"> Remove ALL videos</label></div>
-        </fieldset>
-        <fieldset><legend>Always keep</legend>
+        </details>
+        <details class="keep"><summary>${icon('shield')} Always keep <span></span></summary>
+          <p>Videos matching these keywords stay in your playlist, even with Remove ALL enabled.</p>
           <div class="row"><label title="Never removed, even when another criterion matches. Leave blank for no allowlist.">Channel contains</label>
             <input type="text" data-k="keepChannels" placeholder="comma-separated"></div>
           <div class="row"><label title="Never removed, even when another criterion matches.">Title contains</label>
             <input type="text" data-k="keepTitles" placeholder="comma-separated"></div>
-        </fieldset>
-        <fieldset><legend>Options</legend>
+        </details>
+        <details class="options"><summary>${icon('clean')} Options <span></span></summary>
           <div class="row mode-row"><label for="wlc-mode">Mode</label>
             <select id="wlc-mode" data-k="removalMode" title="Fast uses YouTube's own web requests and keeps working in a background tab; Classic clicks each row's ⋮ menu."><option value="fast">Fast (works in background)</option><option value="classic">Classic (page clicks)</option></select></div>
           <div class="row hint mode-note"></div>
@@ -176,20 +253,10 @@
           <div class="row"><label><input type="checkbox" data-k="showKept"> Preview: also list kept videos (with parsed age)</label></div>
           <div class="row">Delay between removals <input type="number" min="100" step="50" data-k="delayMs"> ms</div>
           <div class="row" title="Optional pause after every N successful removals. 0 turns that periodic pause off. An HTTP 429 always pauses for at least 15 seconds, or for this cool-down if it is longer. Stop works during the pause.">Cool down every <input type="number" min="0" step="1" data-k="coolDownEvery"> removals for <input type="number" min="0" step="1000" data-k="coolDownMs"> ms</div>
-        </fieldset>
-        <div class="actions">
-          <button class="btn-preview">Preview (dry run)</button>
-          <button class="btn-remove" disabled>Remove…</button>
-          <button class="btn-stop" disabled>Stop</button>
+        </details>
         </div>
-        <div class="actions secondary">
-          <button class="btn-resume" hidden>Resume</button>
-          <button type="button" class="btn-undo" hidden>Undo last run</button>
-          <button class="btn-log" disabled title="Copy a plain-text log of every removal attempt (for troubleshooting)">Copy debug log</button>
-        </div>
-        <p class="storage-note" hidden></p>
-        <div class="status" aria-live="polite">Choose criteria, then click Preview.</div>
-        <div class="bar"><div></div></div>
+        <div class="results" hidden>
+          <h3 tabindex="-1">Review matches</h3>
         <details class="pv" hidden><summary>Preview analytics</summary><div class="pv-out"></div>
           <div class="actions pv-actions"><button class="btn-pv-tick">Tick all</button><button class="btn-pv-csv">Export CSV</button><button class="btn-pv-json">Export JSON</button></div>
         </details>
@@ -206,7 +273,7 @@
             <button class="reset-view">Reset view</button>
           </div>
           <div class="tools">
-            <button class="select-shown">Tick shown</button><button class="keep-shown">Keep shown</button>
+            <button class="select-shown">Select shown</button><button class="keep-shown">Keep shown</button>
             <button class="revert">Undo selection</button>
           </div>
           <div class="tools">
@@ -216,7 +283,25 @@
           <strong class="review-count" role="status"></strong>
         </section>
         <div class="list"></div>
-        <div class="hint">Nothing is removed until you click Preview and then confirm. Runs in your browser and only talks to youtube.com.</div>
+        </div>
+        </div>
+        <footer>
+        <div class="actions">
+          <button class="btn-preview">${icon('eye')} Preview matches</button>
+          <button class="edit" hidden>Edit filters</button>
+          <button class="cancel" hidden>Cancel</button>
+          <button class="btn-remove" hidden disabled>Remove…</button>
+          <button class="btn-stop" hidden disabled>Stop</button>
+        </div>
+        <div class="actions secondary">
+          <button class="btn-resume" hidden>Resume</button>
+          <button type="button" class="btn-undo" hidden>Undo last run</button>
+          <button class="btn-log" disabled title="Copy a plain-text log of every removal attempt (for troubleshooting)">Copy debug log</button>
+        </div>
+        <p class="storage-note" hidden></p>
+        <div class="status" aria-live="polite">Preview first. Nothing is removed without confirmation.</div>
+        <div class="bar"><div></div></div>
+        </footer>
       </div>
       <div class="body view view-analytics" id="wlc-panel-analytics" role="tabpanel" aria-labelledby="wlc-tab-analytics" data-view="analytics" hidden>
         <div class="actions">
@@ -224,7 +309,7 @@
           <button class="btn-csv" disabled>Export CSV</button>
           <button class="btn-json" disabled>Export JSON</button>
         </div>
-        <div class="a-status status" aria-live="polite">Click "Analyze playlist" — it loads the whole list (if auto-scroll is on) and computes stats locally.</div>
+        <div class="a-status status" aria-live="polite">See watch time, top channels and viewing progress. Plan a session that fits your schedule.</div>
         <details class="session" hidden open>
           <summary>Plan a watch session</summary>
           <div class="row">
@@ -345,7 +430,37 @@
         if (inp.type === 'checkbox') inp.checked = Boolean(s[inp.dataset.k]);
         else inp.value = s[inp.dataset.k];
       });
-      if (shadow.querySelector('.mode-note')) applyModeNote();
+      applyModeNote();
+      syncSetup();
+    }
+    function syncSetup() {
+      const s = readForm();
+      const count = [...$('.more').querySelectorAll('input:checked')].length;
+      $('.more summary span').textContent = s.removeAll ? 'Remove ALL' : count ? count + ' active' : 'Channel, title, duration…';
+      $('.keep summary span').textContent = s.keepChannels || s.keepTitles ? 'Active' : 'No exceptions';
+      $('.options summary span').textContent = modeLabel(s.removalMode);
+      $('.setup').classList.toggle('all', s.removeAll);
+      if (s.removeAll) $('.more').open = true;
+      const common = !count && !s.duplicates;
+      const tidy = common && s.watched && s.unavailable && !s.olderThan && !s.shorts && s.matchMode === 'any';
+      const stale = common && s.watched && !s.unavailable && s.olderThan && !s.shorts &&
+        s.matchMode === 'all' && s.olderThanValue === 1 && s.olderThanUnit === 'years';
+      const short = common && s.shorts && !s.watched && !s.unavailable && !s.olderThan;
+      for (const [key, active] of Object.entries({ tidy, stale, short })) {
+        $(`[data-preset="${key}"]`).setAttribute('aria-pressed', String(active));
+      }
+    }
+    function syncActions() {
+      const reviewing = state.plan !== null;
+      $('.setup').hidden = reviewing;
+      $('.results').hidden = !reviewing;
+      $('.edit').hidden = !reviewing || state.armed || state.busy;
+      $('.cancel').hidden = !state.armed || state.busy;
+      btnPreview.hidden = reviewing || state.busy;
+      btnRemove.hidden = !state.plan?.length || state.busy;
+      btnStop.hidden = !state.busy;
+      btnLog.hidden = btnLog.disabled || state.busy;
+      $('footer').classList.toggle('armed', state.armed);
     }
     function pvElRef() {
       return shadow.querySelector('details.pv');
@@ -377,12 +492,15 @@
       state.armed = false;
       btnRemove.disabled = true;
       btnRemove.textContent = 'Remove…';
+      syncActions();
+      setBar(0);
     }
     function updateSecondary() {
       btnResume.hidden = state.busy || !state.pending.length;
       btnResume.textContent = `Resume (${state.pending.length} left)`;
       btnUndo.hidden = state.busy || !state.undoIds.length;
       btnLog.disabled = !state.log.length;
+      syncActions();
     }
     function clearUndo() {
       state.undoIds = [];
@@ -423,9 +541,12 @@
     }
 
     function metaLine(v) {
+      if (!state.settings.addedOrder && !state.settings.olderThan && !state.settings.showKept) {
+        return [v.channel, v.ageText].filter(Boolean).map(escapeHtml).join(' · ');
+      }
       const age = v.ageDays == null ? '<span class="age-unknown">age unknown</span>' : escapeHtml(WLC.describeAge(v));
       const progress = v.progress ? ` · ${Math.round(v.progress)}% watched` : '';
-      const added = v.addedRank != null ? ` · <span class="added">${escapeHtml(WLC.describeAdded(v))}</span>` : '';
+      const added = state.settings.addedOrder && v.addedRank != null ? ` · <span class="added">${escapeHtml(WLC.describeAdded(v))}</span>` : '';
       return `${escapeHtml(v.channel || '—')} · ${age}${progress}${added}`;
     }
 
@@ -473,6 +594,7 @@
         (hidden ? ` · ${hidden} selected outside view` : '');
       $('.revert').disabled = !previous;
       $('.batch').disabled = $('.select-shown').disabled = $('.keep-shown').disabled = !shown;
+      if (state.armed) setStatus(state.previewStatus);
       state.armed = false;
       updateRemoveButton();
     }
@@ -533,6 +655,7 @@
       return state.plan.filter((_, i) => selected.has(i));
     }
     function updateRemoveButton() {
+      syncActions();
       const n = selectedPlan().length;
       btnRemove.disabled = state.busy || n === 0;
       btnRemove.textContent = state.armed ? `Confirm: remove ${n}` : `Remove ${n}…`;
@@ -637,6 +760,7 @@
 
     async function preview() {
       if (state.busy) return;
+      showTab('clean');
       clearUndo();
       const s = (state.settings = readForm());
       state.settings = await persistSettings(s);
@@ -705,6 +829,10 @@
             ? `Dry run: ${plan.length} of ${videos.length} videos match. Untick any to keep, then click Remove and confirm.`
             : `Dry run: no matches among ${videos.length} videos.`) + ageNote + addedNote + modeNote
         );
+        state.previewStatus = statusEl.textContent;
+        $('.scroll').scrollTop = 0;
+        $('.results h3').textContent = plan.length ? 'Review matches' : 'No matches';
+        $('.results h3').focus();
         return plan;
       } finally {
         setBusy(false);
@@ -989,6 +1117,10 @@
 
     async function analyze() {
       if (state.busy) return null;
+      if (state.armed) {
+        state.armed = false;
+        setStatus(state.previewStatus);
+      }
       state.stop = false;
       state.settings = readForm();
       setBusy(true);
@@ -1020,6 +1152,7 @@
         return stats;
       } finally {
         setBusy(false);
+        if (state.plan) updateRemoveButton();
         btnAnalyze.disabled = false;
       }
     }
@@ -1055,6 +1188,8 @@
       writeForm(state.settings);
       invalidatePlan();
       showTab('clean');
+      $('.more').open = true;
+      $('[data-k="channelKeywords"]').focus();
       setStatus(`Channel filter set to “${name}”. Click Preview to see what would be removed.`);
       state.settings = await persistSettings(state.settings);
     }
@@ -1089,7 +1224,7 @@
     $('.btn-pv-csv').addEventListener('click', () => exportPreview('csv'));
     $('.btn-pv-json').addEventListener('click', () => exportPreview('json'));
     $('.presets').addEventListener('click', (event) => {
-      const preset = event.target.dataset.preset;
+      const preset = event.target.closest('[data-preset]')?.dataset.preset;
       if (!preset || state.busy) return;
       const settings = readForm();
       Object.assign(settings, {
@@ -1102,6 +1237,18 @@
       writeForm(settings);
       $('[data-k="watched"]').dispatchEvent(new Event('change', { bubbles: true }));
       setStatus('Filters updated. Your always-keep rules still apply. Preview to review matches.');
+    });
+    $('.cancel').addEventListener('click', () => {
+      state.armed = false;
+      updateRemoveButton();
+      setStatus(state.previewStatus);
+      btnRemove.focus();
+    });
+    $('.edit').addEventListener('click', () => {
+      invalidatePlan();
+      $('.scroll').scrollTop = 0;
+      setStatus('Edit filters and preview again to refresh matches.');
+      $('.presets button').focus();
     });
     btnPreview.addEventListener('click', () => preview());
     btnRemove.addEventListener('click', () => remove());
@@ -1117,7 +1264,8 @@
     shadow.addEventListener('change', (e) => {
       const t = e.target;
       if (t.matches('[data-k]')) {
-        if (t.dataset.k === 'removeAll' && t.checked) setStatus('⚠ "Remove ALL" ignores the other filters.');
+        syncSetup();
+        setStatus(readForm().removeAll ? 'Remove ALL ignores other filters. Always keep still applies.' : 'Preview first. Nothing is removed without confirmation.');
         state.settings = readForm();
         persistSettings(state.settings).then((saved) => {
           if (!state.busy) state.settings = saved;
@@ -1137,7 +1285,7 @@
         if (el.disabled || el.tabIndex < 0) return false;
         let n = el;
         while (n && n !== panelEl) {
-          if (n.hidden) return false;
+          if (n.hidden || (n.parentElement?.matches('details:not([open])') && n.tagName !== 'SUMMARY')) return false;
           n = n.parentElement;
         }
         return true;
@@ -1225,7 +1373,13 @@
         host.remove();
       },
       async reloadSettings() {
-        state.settings = await WLC.loadSettings();
+        const next = await WLC.loadSettings();
+        if (state.busy) return;
+        if (state.plan && JSON.stringify(next) !== JSON.stringify(WLC.normalizeSettings(state.settings))) {
+          invalidatePlan();
+          setStatus('Settings changed. Preview again to refresh matches.');
+        }
+        state.settings = next;
         writeForm(state.settings);
         refreshSort();
       },
@@ -1247,6 +1401,7 @@
               writeForm(state.settings);
               refreshSort();
               invalidatePlan();
+              setStatus('Settings changed. Preview again to refresh matches.');
             }
           });
         });
@@ -1255,7 +1410,13 @@
       /* not in an extension context */
     }
     host.__wlc = api;
+    shadow.querySelectorAll('[data-k]').forEach((input) => {
+      if (input.type !== 'checkbox' && !input.id) {
+        input.setAttribute('aria-label', input.dataset.k.replace(/[A-Z]/g, (c) => ' ' + c.toLowerCase()));
+      }
+    });
     writeForm(state.settings);
+    updateSecondary();
     api.reloadSettings();
     return api;
   }

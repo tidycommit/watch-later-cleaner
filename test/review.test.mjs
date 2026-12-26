@@ -74,3 +74,34 @@ it('updates watch links without changing the removal plan', async () => {
   expect($('.session-list a')).toBeNull();
   expect(panel.state.plan).toBe(plan);
 });
+
+it('keeps selections on cancel and drops the old preview on edit', async () => {
+  await setup();
+  panel.showTab('analytics');
+  await panel.preview();
+  expect($('.view-clean').hidden).toBe(false);
+  expect($('.setup').hidden).toBe(true);
+  expect($('.results').hidden).toBe(false);
+  $('.list input').click();
+  $('.btn-remove').click();
+  expect($('.cancel').hidden).toBe(false);
+  $('.cancel').click();
+  expect(panel.state.armed).toBe(false);
+  expect($('.btn-remove').textContent).toBe('Remove 3…');
+  expect($('.status').textContent).not.toContain('Confirm:');
+  $('.edit').click();
+  expect($('.setup').hidden).toBe(false);
+  expect($('.results').hidden).toBe(true);
+  expect($('.btn-remove').hidden).toBe(true);
+  expect(panel.state.plan).toBeNull();
+});
+
+it('tracks presets and makes Remove ALL visible in the filter summary', async () => {
+  await setup();
+  $('[data-preset="short"] svg').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  expect($('[data-preset="short"]').getAttribute('aria-pressed')).toBe('true');
+  $('[data-k="removeAll"]').click();
+  expect($('.more').open).toBe(true);
+  expect($('.more summary').textContent).toContain('Remove ALL');
+  expect($('.presets [aria-pressed="true"]')).toBeNull();
+});
